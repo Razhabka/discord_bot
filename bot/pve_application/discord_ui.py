@@ -46,7 +46,7 @@ class PVEDate(Modal):
                 style=InputTextStyle.short,
                 label='Укажи минимальный ГС',
                 placeholder='число',
-                max_length=5
+                max_length=7
         ))
 
     async def callback(self, interaction: Interaction):
