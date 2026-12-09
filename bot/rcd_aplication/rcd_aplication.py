@@ -170,7 +170,7 @@ class RaidChampionDominionApplication(Modal):
                 #     )
                 if int(honor) > 500:
                     logger.info(
-                        f'У еблана "{interaction.user.display_name}" чести больше, чему всей моей семьи "{honor}"')
+                        f'У еблана "{interaction.user.display_name}" чести больше, чем у всей моей семьи "{honor}"')
                     return await interaction.respond(
                         f'СКОЛЬКО НАХУЙ У ТЕБЯ ЧЕСТИ, А ТЫ С ДРУГИМИ ПОДЕЛИТЬСЯ НЕ ХОЧЕШЬ :face_with_raised_eyebrow: '
                         '\nЕще раз нажми кнопку и введи реальное значение, иначе твоя заявка не будет принята',

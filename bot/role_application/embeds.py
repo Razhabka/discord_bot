@@ -77,7 +77,6 @@ def application_embed(
         if 'artifact' in player_parms:
             art_lvl = player_parms['artifact']['level']
         embed.add_field(name='Уровень НБ', value=art_lvl, inline=True)
-        embed.set_thumbnail(url=player_parms['class_icon'])
         if 'emblem' in player_parms:
             embed.set_image(url=player_parms['emblem']['image_url'])
     return embed

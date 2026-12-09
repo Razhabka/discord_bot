@@ -9,6 +9,22 @@ from core import (
     LEADER_ROLE, OFICER_ROLE, TREASURER_ROLE, ANSWERS_IF_NO_ROLE
 )
 
+# Базовый URL для активов Аллодов
+BASE_ASSET_URL = "https://assets.allodswiki.ru/"
+
+
+def _make_full_url(image_path: str | None) -> str | None:
+    """Вспомогательная функция: превращает относительный путь в полный URL"""
+    if not image_path:
+        return None
+    if image_path.startswith('http'):
+        return image_path
+    # API v2 отдаёт пути иконок без расширения файла — без него сервер активов вернёт 404
+    if not image_path.endswith(('.webp', '.png', '.jpg', '.jpeg', '.gif')):
+        image_path = f'{image_path}.webp'
+    return f"{BASE_ASSET_URL}{image_path}"
+
+
 def character_lookup(server: int, name: str) -> dict | str | None:
     """
     Функция для получения информации об игроке через оружейку (API v2).
@@ -58,7 +74,7 @@ def character_lookup(server: int, name: str) -> dict | str | None:
         logger.error(f'[character_lookup] Ошибка парсинга JSON деталей!')
         return 'Bad site work'
 
-    # 3. В API v2 ответ плоский, ключа 'data' больше нет! Сам char_info и есть данные персонажа.
+    # 3. В API v2 ответ плоский, ключа 'data' больше нет!
     char_data = char_info
     if not char_data or not isinstance(char_data, dict):
         logger.warning(f"[character_lookup] Ответ API не является словарем или пуст")
@@ -73,11 +89,6 @@ def character_lookup(server: int, name: str) -> dict | str | None:
     player_parms['greatness'] = char_data.get('greatness')
     player_parms['class'] = char_data.get('class')
 
-    class_capitalized = str(player_parms['class']).capitalize() if player_parms['class'] else 'Unknown'
-    player_parms['class_icon'] = (
-        f'https://assets.allodswiki.ru/Interface/Common/Elements/ClassIcons/{class_capitalized}.50x50.webp'
-    )
-
     player_parms['faction'] = char_data.get('faction')
     player_parms['guild'] = char_data.get('guild')
     player_parms['level'] = char_data.get('level')
@@ -85,7 +96,7 @@ def character_lookup(server: int, name: str) -> dict | str | None:
 
     logger.info(f"[character_lookup] Базовые данные собраны")
 
-    # 4. В API v2 экипировка теперь называется "equipment" и это СПИСОК, а не словарь.
+    # 4. В API v2 экипировка теперь называется "equipment" и это СПИСОК
     equipment = char_data.get('equipment', [])
     logger.debug(f"[character_lookup] Получено предметов экипировки: {len(equipment)}")
 
@@ -98,21 +109,24 @@ def character_lookup(server: int, name: str) -> dict | str | None:
                     return item
         return None
 
-    # 5. Поиск Эмблемы (раньше был ключ 'primary-19')
+    # 5. Поиск Эмблемы (position 19, place 'primary')
+
     emblem = get_item_by_slot('primary', 19)
     if emblem:
         player_parms['emblem'] = {
             "name": emblem.get('name'),
-            "image_url": emblem.get('image')
+            # ИСПРАВЛЕНИЕ: Преобразуем относительный путь в полный URL
+            "image_url": _make_full_url(emblem.get('image'))
         }
         logger.debug(f"[character_lookup] Найдена эмблема: {emblem.get('name')}")
 
-    # 6. Поиск Драконьего артефакта (раньше был ключ 'secondary-19')
+    # 6. Поиск Драконьего артефакта (position 19, place 'secondary')
     dragon_emblem = get_item_by_slot('secondary', 19)
     if dragon_emblem:
         player_parms['dragon_emblem'] = {
             "name": dragon_emblem.get('name'),
-            "image_url": dragon_emblem.get('image')
+            # ИСПРАВЛЕНИЕ: Преобразуем относительный путь в полный URL
+            "image_url": _make_full_url(dragon_emblem.get('image'))
         }
         logger.debug(f"[character_lookup] Найден драконий артефакт: {dragon_emblem.get('name')}")
 
@@ -124,7 +138,8 @@ def character_lookup(server: int, name: str) -> dict | str | None:
     if artifact:
         player_parms['artifact'] = {
             "name": artifact.get('name'),
-            "image_url": artifact.get('image'),
+            # ИСПРАВЛЕНИЕ: Преобразуем относительный путь в полный URL
+            "image_url": _make_full_url(artifact.get('image')),
             "level": artifact.get('level')
         }
         logger.info(f"[character_lookup] Найден артефакт: {artifact.get('name')}")
