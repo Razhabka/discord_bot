@@ -255,10 +255,12 @@ class PveApplication(Modal):
                 match = pattern.search(field_value)
                 if match:
                     new_value = field_value.replace(
-                        match.group(0), f'{member.mention}: {class_value} {role} ({int(float(gear_score)):,})'
+                        match.group(0), f'{member.mention}: {class_value} {role} ({int(float(gear_score)):,}) '
+                                             f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}]'
                     )
                 else:
-                    new_value = field_value + f'\n{member.mention}: {class_value} {role} ({int(float(gear_score)):,})'
+                    new_value = field_value + (f'\n{member.mention}: {class_value} {role} ({int(float(gear_score)):,}) '
+                                               f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}]')
                 during_embed.fields[0].value = new_value
                 await start_pve_message.edit(embed=during_embed)
                 await pve_app_orm.insert_appmember_id(session, user.id)
